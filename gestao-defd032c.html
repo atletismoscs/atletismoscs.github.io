@@ -1134,7 +1134,7 @@ function renderProvas(comps){
       <div class="row">${medal(i+1,false)}${avatar(a.nome, a.posEsc&&a.posEsc<=3?a.posEsc:null)}
         <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(a.nome)}</div>
           <div class="c"><span class="tag ${a.gen}"></span>${a.jovem ? `${ord(a.posEsc,a.gen)} ${escCurto(a.esc)} de ${a.totalEsc}` : `${ord(a.posGen,a.gen)} ${a.gen==="F"?"feminina":"masculino"} de ${c.total[a.gen]} · ${a.posEsc?ord(a.posEsc,a.gen)+" ":""}${escCurto(a.esc)}`}</div>
-          <div class="meta">${a.jovem?"":`${a.posGeral}.º geral · `}Nº ${esc(a.dorsal)}</div></div>
+          ${a.jovem?"":`<div class="meta">${a.posGeral}.º geral</div>`}</div>
         <div class="big"><b style="font-size:28px">${esc(fmtT(a.tempo))}</b><small>${a.ritmo?esc(a.ritmo)+" /km":""}</small></div></div>`).join("")}</div>`
       : `<div class="empty">Sem atletas para estes filtros</div>`}`;
 }

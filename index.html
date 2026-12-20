@@ -832,18 +832,30 @@ function parseCalendario(pages){
 }
 const hojeISO = ()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const dDate = s=>new Date(s+"T12:00");
+// Uma prova acaba quando os resultados já estão no site ou 3 horas depois da partida
+// (sem hora conhecida, conta a partir das 09:00); a partir daí o cartão mostra a seguinte.
+function provaAcabou(p){
+  const h = hojeISO();
+  if(p.data < h) return true;
+  if(p.data > h) return false;
+  if(db.comps.some(c=>c.data===p.data)) return true;
+  const [hh,mm] = /^\d{1,2}:\d{2}$/.test(p.hora||"") ? p.hora.split(":").map(Number) : [9,0];
+  const d = dDate(p.data);
+  return Date.now() > new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh+3, mm).getTime();
+}
+const proximaProva = ()=>(db.calendario?.provas||[]).filter(p=>!p.fora).find(p=>!provaAcabou(p));
 function tick(){
   const d = new Date();
   const dia = d.toLocaleDateString("pt-PT",{weekday:"long"});
   const mes = d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","");
   const diaC = d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","");
   $("clock").innerHTML = `<span class="dl">${esc(dia)} · </span><span class="ds">${esc(diaC)} · </span>${d.getDate()} ${mes}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</b>`;
-  if($("next").dataset.dia !== hojeISO()) renderNext(); else countdown();
+  if($("next").dataset.prova !== (proximaProva()?.data||"")) renderNext(); else countdown();
 }
 function renderNext(){
-  const el = $("next"); el.dataset.dia = hojeISO();
+  const el = $("next");
   const ps = (db.calendario?.provas||[]).filter(p=>!p.fora);
-  const nx = ps.find(p=>p.data>=hojeISO());
+  const nx = proximaProva(); el.dataset.prova = nx?.data||"";
   if(!nx){ el.style.display = ps.length ? "" : "none"; el.innerHTML = `<div class="t">Calendário<b>Ver provas</b></div>`; return; }
   el.style.display = "";
   const dd = dDate(nx.data), dias = Math.round((dd - dDate(hojeISO()))/864e5);

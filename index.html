@@ -321,6 +321,15 @@
     dialog{padding:16px}
   }
   footer .wrap{display:flex;justify-content:space-between;gap:14px 24px;align-items:center;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+  /* aviso de cookies (Google Analytics via Tag Manager) */
+  .ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:520px;margin:0 auto;background:#fff;color:var(--ink,#18212b);border:1px solid #e3e7ec;border-radius:16px;box-shadow:0 12px 36px rgba(16,24,40,.18);padding:16px 18px;display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.45}
+  .ck[hidden]{display:none}
+  .ck p{margin:0;flex:1 1 240px}
+  .ck .bts{display:flex;gap:8px;margin-left:auto}
+  .ck button{font:inherit;font-weight:600;border-radius:999px;padding:9px 16px;cursor:pointer;border:1px solid #d5dbe2;background:#fff;color:inherit}
+  .ck button.ok{background:var(--acc);border-color:var(--acc);color:#fff}
+  footer .fck{background:none;border:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;opacity:.7;text-decoration:underline;text-underline-offset:3px}
+  footer .fck:hover{opacity:1}
   .flinks{display:flex;gap:12px}
   .flinks a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}
   .flinks a:hover,.flinks a:focus-visible{transform:translateY(-2px)}
@@ -448,6 +457,19 @@
   @media (max-width:600px){.cinfo{margin:8px 14px 0;font-size:12px}}
 </style>
 <link rel="preload" as="image" href="patrocinadores/municipio-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/farmacia-lobosmar.webp"><link rel="preload" as="image" href="patrocinadores/centro-ortopedico-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/madeira-coffee-roasters.webp">
+<script>
+/* Google Tag Manager (GTM-5G9T7JR7, com o Google Analytics G-C34V7Y8094):
+   só é carregado depois de a pessoa aceitar no aviso de cookies; nunca na página de gestão nem em testes locais. */
+window.dataLayer = window.dataLayer || [];
+window.scsAnalytics = function(){
+  if(window.scsGTM || /\/gestao-[^/]*\.html$/.test(location.pathname) || location.protocol==="file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  window.scsGTM = true;
+  dataLayer.push({"gtm.start": Date.now(), event: "gtm.js"});
+  var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-5G9T7JR7";
+  document.head.appendChild(s);
+};
+try{ if(localStorage.getItem("scs-cookies")==="sim") scsAnalytics(); }catch(e){}
+</script>
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -475,12 +497,29 @@
 </main>
 
 <footer><div class="wrap">
-  <span>SCS · Sporting Club Santacruzense</span>
+  <span>SCS · Sporting Club Santacruzense · <button type="button" class="fck" id="ckOpen">Cookies</button></span>
   <nav class="flinks" aria-label="Redes e site do clube">
     <a class="ig" href="https://www.instagram.com/atletismoscs/" target="_blank" rel="noopener" aria-label="Instagram @atletismoscs" title="Instagram @atletismoscs"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
     <a class="web" href="https://www.scsantacruzense.pt/" target="_blank" rel="noopener" aria-label="Site do Sporting Club Santacruzense" title="scsantacruzense.pt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9"/></svg></a>
   </nav>
 </div></footer>
+<div class="ck" id="ck" role="dialog" aria-label="Cookies" hidden>
+  <p>Usamos cookies do Google Analytics só para contar as visitas ao site.</p>
+  <div class="bts"><button type="button" id="ckNao">Recusar</button><button type="button" class="ok" id="ckSim">Aceitar</button></div>
+</div>
+<script>
+(function(){
+  var ck = document.getElementById("ck"), adm = /\/gestao-[^/]*\.html$/.test(location.pathname);
+  var get = function(){ try{ return localStorage.getItem("scs-cookies"); }catch(e){ return "nao"; } };
+  var set = function(v){ try{ localStorage.setItem("scs-cookies", v); }catch(e){} ck.hidden = true;
+    if(v==="sim") scsAnalytics(); else if(window.scsGTM) location.reload(); };
+  if(adm){ document.getElementById("ckOpen").hidden = true; return; }
+  if(!get()) ck.hidden = false;
+  document.getElementById("ckSim").onclick = function(){ set("sim"); };
+  document.getElementById("ckNao").onclick = function(){ set("nao"); };
+  document.getElementById("ckOpen").onclick = function(){ ck.hidden = false; };
+})();
+</script>
 
 <dialog id="dlg">
   <form method="dialog" id="frm">

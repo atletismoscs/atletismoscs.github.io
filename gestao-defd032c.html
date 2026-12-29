@@ -499,6 +499,7 @@
   .rows:has(.ath){border-top:0;padding:4px 16px 10px;display:flex;flex-direction:column;gap:8px}
   .row.ath{display:grid;grid-template-columns:64px 1fr auto;grid-template-areas:"rk nm pt" "rk sb pt" "rk rc rc";column-gap:16px;row-gap:2px;align-items:center;
     background:#fff!important;border:1px solid var(--line);border-radius:14px;padding:12px 18px;position:relative}
+  .row.ath.semrk{grid-template-columns:1fr;grid-template-areas:"nm" "sb" "rc"}
   .row.ath::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--f)}
   .row.ath.M::before{background:var(--m)}
   .ath .rk{grid-area:rk;align-self:center;text-align:center;line-height:1}
@@ -518,6 +519,8 @@
   @media (max-width:600px){
     .rows:has(.ath){padding:2px 10px 8px}
     .row.ath{grid-template-columns:48px 1fr auto;column-gap:10px;padding:10px 12px}
+    .row.ath.semrk{grid-template-columns:1fr;padding-left:16px}
+    #circBox .chead h2{font-size:min(20px,5vw)}
     .ath .rk b{font-size:18px}.ath .rk small{font-size:8.5px;letter-spacing:.06em}
     .ath .nm{font-size:15px}.ath .sb{font-size:11.5px}
     .ath .pt b{font-size:19px}.ath .pt small{font-size:8.5px}
@@ -1279,10 +1282,10 @@ function athRow(r, pos, g){
 }
 
 // nome curto de uma prova para as etiquetas (ex.: "GP Natal", "São Martinho")
-const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio d[aeo]s? /i,"GP ").replace(/^Circuito d[aeo]s? /i,"").replace(/^Imaculado Coração de Maria$/i,"I. C. M.");
+const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio (d[aeo]s? )?/i,"GP ").replace(/^Circuito d[aeo]s? /i,"").replace(/^Imaculado Coração de Maria$/i,"I. C. M.");
 // Escalões jovens: não entram na geral do circuito; mostra os lugares dos SCS em cada prova de jovens
 function renderJovens(){
-  let html = `${circHead()}<p class="cinfo">Lugar de cada atleta SCS no seu escalão, em cada prova.</p>
+  let html = `${circHead()}<p class="cinfo">Resultados de cada atleta SCS, prova a prova, com o lugar no escalão.</p>
     ${escChipsHtml ? `<div class="chips ein" id="escChips">${escChipsHtml}</div>` : ""}<div style="height:6px"></div>`;
   const jov = db.comps.filter(c=>c.tipo==="jovem").sort((a,b)=>a.data.localeCompare(b.data));
   for(const g of gens()){
@@ -1291,14 +1294,13 @@ function renderJovens(){
       if(!by.has(a.nome)) by.set(a.nome, {nome:a.nome, esc:a.esc, res:[]});
       by.get(a.nome).res.push({prova:nomeCurto(c.nome), pos:a.posEsc, tot:a.totalEsc});
     }
-    const list = [...by.values()].map(x=>({...x, best:Math.min(...x.res.map(r=>r.pos||999))}))
-      .sort((a,b)=>ordemEsc(a.esc)-ordemEsc(b.esc) || a.best-b.best || b.res.length-a.res.length);
+    const list = [...by.values()]   // sem classificação geral: por escalão e, dentro dele, por ordem alfabética
+      .sort((a,b)=>ordemEsc(a.esc)-ordemEsc(b.esc) || a.nome.localeCompare(b.nome,"pt"));
     html += `<div class="sec"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${list.length} atleta${list.length!==1?"s":""} SCS</span></div></div>`;
-    html += list.length ? `<div class="rows">${list.map(x=>`<div class="row ath ${g} ${x.best<=3?"p"+x.best:""}">
-        <div class="rk"><b>${ord(x.best,g)}</b></div>
+    html += list.length ? `<div class="rows">${list.map(x=>`<div class="row ath semrk ${g}">
         <div class="nm">${esc(x.nome)}</div>
         <div class="sb">${esc(escNome(x.esc))} · ${x.res.length} prova${x.res.length!==1?"s":""}</div>
-        <div class="rc">${x.res.map(r=>`<span class="${r.pos===x.best?"bst":""}">${esc(r.prova)} <b>${ord(r.pos,g)}</b>${r.tot?` de ${r.tot}`:""}</span>`).join("")}</div>
+        <div class="rc">${x.res.map(r=>`<span>${esc(r.prova)} <b>${ord(r.pos,g)}</b>${r.tot?` de ${r.tot}`:""}</span>`).join("")}</div>
       </div>`).join("")}</div>`
       : `<div class="empty">Sem atletas SCS neste escalão</div>`;
   }

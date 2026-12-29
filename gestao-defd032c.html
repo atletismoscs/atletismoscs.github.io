@@ -353,6 +353,9 @@
   #ficha .ult b{font-size:16px}
   #ficha .ult .r{text-align:right;flex:none}
   #ficha .ult .r b{font-size:22px;color:var(--acc-d)}
+  #ficha .ult.cg{justify-content:flex-start;gap:28px}
+  #ficha .ult.cg b{font-size:24px;color:var(--acc-d)}
+  #ficha .up{margin:0;font-size:14px;line-height:1.5;color:var(--mut)}#ficha .up b{font-size:16px;color:var(--ink)}
   #ficha .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:0}
   #ficha .nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
   #ficha .nums dt{font-size:13px;color:var(--mut)}
@@ -829,7 +832,9 @@ function parseResults(pages, fileName){
       if(!dataTxt){ const m = l.match(/(\d{1,2}) de ([a-zç]+) de (\d{4})/i); if(m && MESES[m[2].toLowerCase()]) dataTxt = `${m[3]}-${String(MESES[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
       let m;
       if((m = l.match(RE_MAIN)) && gen){
-        total[gen]++; princ++;
+        // total = último lugar da lista (contar linhas falha quando o PDF repete ou parte linhas)
+        if(+m[1] < 9000) total[gen] = Math.max(total[gen], +m[1]);
+        princ++;
         if(isClub(m[8])){
           ath.set(m[3], {...(ath.get(m[3])||{}), dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen,
             posGen:+m[1], posGeral:+m[2], tempo:m[9], tempoReal:m[10]||"", ritmo:m[11]||""});
@@ -1231,20 +1236,19 @@ function fichaHtml(nome){
   return `<div class="ft-top"><div class="ini" aria-hidden="true">${esc(ini(nome))}</div><div><h3 id="fichaN">${esc(nome)}</h3><p>${esc(escNome(u.a.esc))} · Época ${esc(epoca())}</p></div>
       <button type="button" class="x" id="fichaX" aria-label="Fechar">×</button></div>
     <div class="bd">
-    <div class="ult"><div><small>Última prova · ${esc(fmtD(u.c.data))}</small><b>${semNum(u.c.nome)}</b></div>
-      <div class="r"><b>${ord(u.a.posEsc||u.a.posGen,g)}</b><small>${u.a.posEsc?esc(escNome(u.a.esc)):sexo}</small></div></div>
+    ${geral?`<section><h4>Classificação geral <small>Madeira a Correr</small></h4><div class="ult cg">
+      ${porE?`<div><b>${ord(porE.pos,g)}</b><small>${esc(escNome(porE.esc))}</small></div>`:""}<div><b>${ord(geral.pos,g)}</b><small>geral ${g==="F"?"feminina":"masculina"}</small></div><div><b>${fmtP(geral.pts)}</b><small>pontos</small></div></div></section>`:""}
+    <section><h4>Última prova <small>${esc(fmtD(u.c.data))}</small></h4><p class="up"><b>${semNum(u.c.nome)}</b><br>${u.a.posEsc?`${ord(u.a.posEsc,g)} ${esc(escNome(u.a.esc))} e `:""}${ord(u.a.posGen,g)} ${sexo} nesta prova</p></section>
     <dl class="nums"><div><dt>${ps.length===1?"prova":"provas"}</dt><dd>${ps.length}</dd></div><div><dt>${pod===1?"pódio":"pódios"}</dt><dd>${pod}</dd></div>
       <div><dt>quilómetros</dt><dd>${kmTxt(km)}</dd></div><div><dt>em prova</dt><dd>${durac(t)}</dd></div>
-      <div><dt>ritmo médio</dt><dd>${km?minSeg(t/km):"–"}<small> /km</small></dd></div>${geral?`<div><dt>na geral</dt><dd>${ord(geral.pos,g)}</dd></div>`:""}</dl>
+      <div><dt>ritmo médio</dt><dd>${km?minSeg(t/km):"–"}<small> /km</small></dd></div>${lon?`<div><dt>prova mais longa</dt><dd>${kmTxt(lon.km)}<small> km</small></dd></div>`:""}</dl>
     ${graficoRitmo(ps)}
-    <section><h4>Resultados <small>lugar no escalão</small></h4><ul class="lst">${val.map(p=>`<li><span class="lg ${p.a.posEsc<=3&&p.a.posEsc?"m"+p.a.posEsc:""}">${ord(p.a.posEsc,g)}</span>
+    <section><h4>Resultados <small>lugar no escalão em cada prova</small></h4><ul class="lst">${val.map(p=>`<li><span class="lg ${p.a.posEsc<=3&&p.a.posEsc?"m"+p.a.posEsc:""}">${ord(p.a.posEsc,g)}</span>
       <div><b>${semNum(p.c.nome)}</b><small>${esc(fmtD(p.c.data))}${p.km?` · ${kmTxt(p.km)} km`:""}</small><small>${ord(p.a.posGen,g)} ${sexo} de ${p.c.total[g]}</small></div>
       <div class="t"><b>${esc(fmtT(p.a.tempo))}</b><small>${p.r?minSeg(p.r)+" /km":""}</small></div></li>`).join("")}</ul></section>
     <section><h4>Melhores da época</h4><dl class="mm">
       ${lug?`<div><dt>Melhor lugar no escalão</dt><dd>${ord(lug.a.posEsc,g)}<small>${semNum(lug.c.nome)}</small></dd></div>`:""}
-      ${rap?`<div><dt>Ritmo mais rápido</dt><dd>${minSeg(rap.r)} /km<small>${semNum(rap.c.nome)}</small></dd></div>`:""}
-      ${lon?`<div><dt>Prova mais longa</dt><dd>${kmTxt(lon.km)} km<small>${semNum(lon.c.nome)}</small></dd></div>`:""}
-      ${porE?`<div><dt>Circuito, ${esc(escNome(u.a.esc))}</dt><dd>${ord(porE.pos,g)}<small>${fmtP(porE.pts)} pontos</small></dd></div>`:""}</dl></section>
+      ${rap?`<div><dt>Ritmo mais rápido</dt><dd>${minSeg(rap.r)} /km<small>${semNum(rap.c.nome)}</small></dd></div>`:""}</dl></section>
     </div>`;
 }
 let fichaDentro = false;   // aberta a partir do site (fechar = voltar atrás) ou por link direto
@@ -1278,7 +1282,7 @@ function athRow(r, pos, g){
 const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio d[aeo]s? /i,"GP ").replace(/^Circuito d[aeo]s? /i,"").replace(/^Imaculado Coração de Maria$/i,"I. C. M.");
 // Escalões jovens: não entram na geral do circuito; mostra os lugares dos SCS em cada prova de jovens
 function renderJovens(){
-  let html = `${circHead()}<p class="cinfo">O Mini não tem classificação geral: aqui fica o lugar de cada atleta SCS no seu escalão, em cada prova.</p>
+  let html = `${circHead()}<p class="cinfo">Lugar de cada atleta SCS no seu escalão, em cada prova.</p>
     ${escChipsHtml ? `<div class="chips ein" id="escChips">${escChipsHtml}</div>` : ""}<div style="height:6px"></div>`;
   const jov = db.comps.filter(c=>c.tipo==="jovem").sort((a,b)=>a.data.localeCompare(b.data));
   for(const g of gens()){

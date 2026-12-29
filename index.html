@@ -243,7 +243,12 @@
   .spons{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px;margin-bottom:22px;overflow:hidden}
   .spons .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:14px}
   .spons .main{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,26px);margin-bottom:14px}
-  .spons .lane{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .spons .lane{overflow:hidden;position:relative}
+  .spons .lane::before,.spons .lane::after{content:"";position:absolute;top:0;bottom:0;width:8%;z-index:1;pointer-events:none;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+  .spons .lane::before{left:0}.spons .lane::after{right:0;transform:scaleX(-1)}
+  /* modo escuro automático do telemóvel: os logos ficam sempre sobre branco. A imagem branca serve para os
+     navegadores que escurecem cores de fundo mas não imagens. Com fundo claro não se nota diferença. */
+  .spons .lane,.spons .main{color-scheme:only light;background:#fff url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAATUlEQVR42u3PQQ0AAAgEILV/5zOFDzdoQCepz6aeExAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQELi3cqoDfaKuZM4AAAAASUVORK5CYII=");border-radius:12px;padding:10px 0}
   .spons .track{display:flex;align-items:center;justify-content:center;gap:34px;flex-wrap:wrap}
   .spons .track.roll{flex-wrap:nowrap;justify-content:flex-start;width:max-content;gap:0;animation:roll var(--dur,40s) linear infinite}
   .spons .track.roll .sp{height:60px;margin-right:48px}.spons .track.roll .sp img{height:60px;max-height:60px;width:auto;max-width:190px;filter:none;opacity:1}

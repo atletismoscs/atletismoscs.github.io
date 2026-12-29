@@ -325,6 +325,52 @@
     dialog{padding:16px}
   }
   footer .wrap{display:flex;justify-content:space-between;gap:14px 24px;align-items:center;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+  /* ficha do atleta */
+  .row:has(.fl){position:relative}
+  .fl{color:inherit;text-decoration:none}
+  .fl::after{content:"";position:absolute;inset:0;border-radius:inherit}
+  .fl i{font-style:normal;color:var(--acc-d);font-weight:700;margin-left:6px}
+  .row:has(.fl):hover .fl{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--acc)}
+  .fl:focus-visible{outline:none}
+  .fl:focus-visible::after{outline:2px solid var(--acc);outline-offset:-2px}
+  #ficha{padding:0;width:min(620px,94vw);max-height:92dvh;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+  #ficha .ft-top{position:relative;background:var(--navy);color:#fff;padding:22px 22px 20px;display:flex;gap:16px;align-items:center}
+  #ficha .ini{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff;background:var(--acc-d);border:2px solid var(--eyebrow)}
+  #ficha h3{margin:0;font-size:24px;line-height:1.15;font-weight:700;text-transform:none;color:#fff;padding-right:36px}
+  #ficha .ft-top p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.75)}
+  #ficha .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:rgba(255,255,255,.8);font-size:26px;line-height:1;cursor:pointer}
+  #ficha .x:focus-visible{outline:2px solid var(--eyebrow);outline-offset:-4px;border-radius:12px}
+  #ficha .bd{padding:18px 22px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+  #ficha h4{margin:0 0 10px;font-size:15px;font-weight:700}
+  #ficha h4 small{font-weight:400;font-size:13px;color:var(--mut);margin-left:6px}
+  #ficha .ult{border-left:4px solid var(--acc);background:#eef4f0;border-radius:0 12px 12px 0;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  #ficha .ult small{display:block;font-size:13px;color:var(--mut)}
+  #ficha .ult b{font-size:16px}
+  #ficha .ult .r{text-align:right;flex:none}
+  #ficha .ult .r b{font-size:22px;color:var(--acc-d)}
+  #ficha .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:0}
+  #ficha .nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+  #ficha .nums dt{font-size:13px;color:var(--mut)}
+  #ficha .nums dd{margin:0;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+  #ficha .nums dd small{font-size:13px;font-weight:500}
+  #ficha svg.rit{display:block;width:100%;height:auto}
+  #ficha .lst{list-style:none;margin:0;padding:0}
+  #ficha .lst li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+  #ficha .lst .lg{width:44px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:15px;background:#eef1f4}
+  #ficha .lst .lg.m1{background:#f3d36b}#ficha .lst .lg.m2{background:#d5dae0}#ficha .lst .lg.m3{background:#e3b08a}
+  #ficha .lst b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+  #ficha .lst small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+  #ficha .lst .t{text-align:right;font-variant-numeric:tabular-nums}
+  #ficha .mm{margin:0}
+  #ficha .mm div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  #ficha .mm dt{color:var(--mut)}
+  #ficha .mm dd{margin:0;text-align:right;font-weight:700}
+  #ficha .mm dd small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+  @media (max-width:640px){
+    #ficha{width:100vw;max-width:100vw;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0}
+    #ficha .bd{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+    #ficha .ft-top{padding:18px 16px}
+  }
   /* aviso de cookies (Google Analytics via Tag Manager) */
   .ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:520px;margin:0 auto;background:#fff;color:var(--ink,#18212b);border:1px solid #e3e7ec;border-radius:16px;box-shadow:0 12px 36px rgba(16,24,40,.18);padding:16px 18px;display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.45}
   .ck[hidden]{display:none}
@@ -646,6 +692,7 @@ try{ if(localStorage.getItem("scs-cookies")==="sim") scsAnalytics(); }catch(e){}
   <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc">Fechar</button></form>
 </dialog>
 
+<dialog id="ficha" aria-labelledby="fichaN"></dialog>
 <dialog id="rules">
   <h3>Regras</h3>
   <div style="color:var(--mut);font-size:14px;line-height:1.6">
@@ -1130,13 +1177,92 @@ function posBox(pos, g){
   return `<div class="pbx ${g}">${pos.map(([p,l],i)=>`<div class="${i?"s":"m"}${p>=1&&p<=3?" p"+p:""}"><b>${ord(p,g)}</b><small>${esc(l)}</small></div>`).join("")}</div>`;
 }
 // cartão simples de um atleta: lugar | nome + resumo + provas | pontos
+/* ===================== FICHA DO ATLETA =====================
+   Só para adultos: faz (ou já fez) pelo menos 19 anos no ano da prova mais recente, para ter a certeza de que tem 18 feitos.
+   Os menores não têm ficha nem link. Endereço direto: #atleta/nome-do-atleta */
+const slug = n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function provasDe(nome){
+  return db.comps.flatMap(c=>c.atletas.filter(a=>a.nome===nome).map(a=>({c,a}))).sort((x,y)=>y.c.data.localeCompare(x.c.data));
+}
+function temFicha(nome){
+  const ps = provasDe(nome); if(!ps.length || ps.some(p=>p.c.tipo==="jovem")) return false;
+  const {c,a} = ps[0];
+  return a.ano ? +c.data.slice(0,4) - a.ano >= 19 : /^(S[ée]nior|V)/i.test(a.esc);
+}
+const linkFicha = n=>temFicha(n) ? `<a class="fl" href="#atleta/${slug(n)}" title="Ver a ficha de ${esc(n)}">${esc(n)}<i aria-hidden="true">›</i></a>` : esc(n);
+const segs = t=>/^\d+(:\d+)+/.test(t||"") ? t.replace(/[.,].*$/,"").split(":").reduce((s,x)=>s*60+ +x,0) : 0;
+const minSeg = s=>{ s=Math.round(s); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+const durac = s=>{ const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h ? `${h}<small> h </small>${String(m).padStart(2,"0")}<small> min</small>` : `${m}<small> min</small>`; };
+const kmTxt = k=>k.toLocaleString("pt-PT",{maximumFractionDigits:1});
+// distância: a do calendário; se não houver, calcula-se pelo tempo e pelo ritmo
+function kmDe({c,a}){
+  const q = (db.calendario?.provas||[]).find(p=>!p.fora && p.data===c.data)?.km||"", m = q.match(/^([\d.,]+)\s?(k|m)$/i);
+  if(m) return /k/i.test(m[2]) ? parseFloat(m[1].replace(",",".")) : parseFloat(m[1].replace(".",""))/1000;
+  const r = segs(a.ritmo), t = segs(a.tempoReal)||segs(a.tempo); return r&&t ? Math.round(t/r*10)/10 : 0;
+}
+function graficoRitmo(ps){
+  const v = ps.map(p=>({s:segs(p.a.ritmo), d:p.c.data})).filter(x=>x.s).reverse(); if(v.length<3) return "";
+  const W = innerWidth<640 ? 340 : 570, H = 164, L = 24, T = 28, B = 112, mn = Math.min(...v.map(x=>x.s)), mx = Math.max(...v.map(x=>x.s));
+  const X = i=>L+i*(W-2*L)/(v.length-1), Y = s=>mx===mn ? (T+B)/2 : T+(s-mn)/(mx-mn)*(B-T);
+  // etiqueta por baixo quando as provas ao lado foram mais rápidas, para não ficar em cima da linha
+  const baixo = i=>[v[i-1],v[i+1]].filter(Boolean).every(n=>n.s<=v[i].s);
+  const dia = d=>dDate(d).toLocaleDateString("pt-PT",{day:"numeric",month:"short"}).replace(/ de /," ").replace(".","");
+  return `<section><h4>Ritmo por prova <small>mais alto é mais rápido</small></h4>
+    <svg class="rit" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ritmo por prova: ${v.map(x=>`${dia(x.d)} ${minSeg(x.s)}`).join(", ")}">
+    <polyline points="${v.map((x,i)=>`${X(i).toFixed(1)},${Y(x.s).toFixed(1)}`).join(" ")}" fill="none" stroke="#1f8a51" stroke-width="2" stroke-linejoin="round"/>
+    ${v.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.s).toFixed(1)}" r="${x.s===mn?6:4}" fill="#1f8a51" stroke="#fff" stroke-width="2"/>
+      <text x="${X(i).toFixed(1)}" y="${(Y(x.s)+(baixo(i)?20:-11)).toFixed(1)}" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" text-anchor="middle" font-size="12.5" font-weight="${x.s===mn?700:500}" fill="#0f1720">${minSeg(x.s)}</text>
+      <text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11.5" fill="#5d6b7a">${dia(x.d)}</text>`).join("")}</svg></section>`;
+}
+function fichaHtml(nome){
+  const ps = provasDe(nome), u = ps[0], g = u.a.gen, semNum = n=>esc(n.replace(/^[IVXLC]+ /,""));
+  const val = ps.map(p=>({...p, km:kmDe(p), t:segs(p.a.tempoReal)||segs(p.a.tempo), r:segs(p.a.ritmo)}));
+  const ok = val.filter(p=>p.km&&p.t), km = ok.reduce((s,p)=>s+p.km,0), t = ok.reduce((s,p)=>s+p.t,0);
+  const pod = ps.filter(p=>p.a.posEsc&&p.a.posEsc<=3).length;
+  const lug = val.filter(p=>p.a.posEsc).sort((x,y)=>x.a.posEsc-y.a.posEsc||x.a.posGen-y.a.posGen)[0];
+  const rap = val.filter(p=>p.r).sort((x,y)=>x.r-y.r)[0], lon = [...ok].sort((x,y)=>y.km-x.km)[0];
+  const ind = db.circuito?.[g]?.ind, geral = ind?.rows?.find(r=>r.scsc&&r.nome===nome), porE = db.circuito?.[g]?.esc?.rows?.find(r=>r.scsc&&r.nome===nome);
+  const sexo = g==="F"?"feminina":"masculino";
+  return `<div class="ft-top"><div class="ini" aria-hidden="true">${esc(ini(nome))}</div><div><h3 id="fichaN">${esc(nome)}</h3><p>${esc(escNome(u.a.esc))} · Época ${esc(epoca())}</p></div>
+      <button type="button" class="x" id="fichaX" aria-label="Fechar">×</button></div>
+    <div class="bd">
+    <div class="ult"><div><small>Última prova · ${esc(fmtD(u.c.data))}</small><b>${semNum(u.c.nome)}</b></div>
+      <div class="r"><b>${ord(u.a.posEsc||u.a.posGen,g)}</b><small>${u.a.posEsc?esc(escNome(u.a.esc)):sexo}</small></div></div>
+    <dl class="nums"><div><dt>${ps.length===1?"prova":"provas"}</dt><dd>${ps.length}</dd></div><div><dt>${pod===1?"pódio":"pódios"}</dt><dd>${pod}</dd></div>
+      <div><dt>quilómetros</dt><dd>${kmTxt(km)}</dd></div><div><dt>em prova</dt><dd>${durac(t)}</dd></div>
+      <div><dt>ritmo médio</dt><dd>${km?minSeg(t/km):"–"}<small> /km</small></dd></div>${geral?`<div><dt>na geral</dt><dd>${ord(geral.pos,g)}</dd></div>`:""}</dl>
+    ${graficoRitmo(ps)}
+    <section><h4>Resultados <small>lugar no escalão</small></h4><ul class="lst">${val.map(p=>`<li><span class="lg ${p.a.posEsc<=3&&p.a.posEsc?"m"+p.a.posEsc:""}">${ord(p.a.posEsc,g)}</span>
+      <div><b>${semNum(p.c.nome)}</b><small>${esc(fmtD(p.c.data))}${p.km?` · ${kmTxt(p.km)} km`:""}</small><small>${ord(p.a.posGen,g)} ${sexo} de ${p.c.total[g]}</small></div>
+      <div class="t"><b>${esc(fmtT(p.a.tempo))}</b><small>${p.r?minSeg(p.r)+" /km":""}</small></div></li>`).join("")}</ul></section>
+    <section><h4>Melhores da época</h4><dl class="mm">
+      ${lug?`<div><dt>Melhor lugar no escalão</dt><dd>${ord(lug.a.posEsc,g)}<small>${semNum(lug.c.nome)}</small></dd></div>`:""}
+      ${rap?`<div><dt>Ritmo mais rápido</dt><dd>${minSeg(rap.r)} /km<small>${semNum(rap.c.nome)}</small></dd></div>`:""}
+      ${lon?`<div><dt>Prova mais longa</dt><dd>${kmTxt(lon.km)} km<small>${semNum(lon.c.nome)}</small></dd></div>`:""}
+      ${porE?`<div><dt>Circuito, ${esc(escNome(u.a.esc))}</dt><dd>${ord(porE.pos,g)}<small>${fmtP(porE.pts)} pontos</small></dd></div>`:""}</dl></section>
+    </div>`;
+}
+let fichaDentro = false;   // aberta a partir do site (fechar = voltar atrás) ou por link direto
+function rotaFicha(){
+  const d = $("ficha"), m = location.hash.match(/^#atleta\/([a-z0-9-]+)$/);
+  const nome = m && [...new Set(db.comps.flatMap(c=>c.atletas.map(a=>a.nome)))].find(n=>slug(n)===m[1] && temFicha(n));
+  if(!nome){ if(d.open) d.close(); return; }
+  d.innerHTML = fichaHtml(nome); $("fichaX").onclick = ()=>d.close();
+  if(!d.open){ d.showModal(); d.scrollTop = 0; }
+}
+addEventListener("hashchange", ()=>{ fichaDentro = true; rotaFicha(); });
+$("ficha").addEventListener("click", e=>{ if(e.target === $("ficha")) $("ficha").close(); });
+$("ficha").addEventListener("close", ()=>{
+  if(!location.hash.startsWith("#atleta/")) return;
+  if(fichaDentro) history.back(); else history.replaceState(null, "", location.pathname+location.search);
+});
 function athRow(r, pos, g){
   const [p0,l0] = pos[0], extra = pos.slice(1).map(([p,l])=>`${ord(p,g)} ${esc(l)}`);
   const sub = [...extra, `${r.n} prova${r.n!==1?"s":""}`].join(" · ");
   const e = Object.entries(r.provas||{}), best = e.length ? Math.max(...e.map(x=>x[1])) : null;
   return `<div class="row ath ${g} ${p0<=3?"p"+p0:""}">
     <div class="rk"><b>${ord(p0,g)}</b><small>${esc(l0)}</small></div>
-    <div class="nm">${esc(r.nome)}</div>
+    <div class="nm">${linkFicha(r.nome)}</div>
     <div class="sb">${sub}</div>
     <div class="pt"><b>${fmtP(r.pts)}</b><small>pontos</small></div>
     ${e.length?`<div class="rc">${e.map(([k,v])=>`<span class="${v===best?"bst":""}" title="${v===best?"Melhor pontuação":""}">${esc(k)} <b>${fmtP(v)}</b></span>`).join("")}</div>`:""}
@@ -1268,7 +1394,7 @@ function renderProvas(comps){
     })()}
     ${arr.length ? `<div class="rows">${arr.map((a,i)=>`${jov && a.esc!==arr[i-1]?.esc ? (n=>`<h3 class="escg">${esc(escNome(a.esc))}<span>${n} ${n===1?"atleta":"atletas"}</span></h3>`)(arr.filter(x=>x.esc===a.esc).length) : ""}
       <div class="row">${jov ? medal(a.posEsc||"–") : medal(i+1,false)}${avatar(a.nome, a.posEsc&&a.posEsc<=3?a.posEsc:null)}
-        <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(a.nome)}</div>
+        <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${linkFicha(a.nome)}</div>
           <div class="c"><span class="tag ${a.gen}"></span>${jov ? (a.posEsc ? `${ord(a.posEsc,a.gen)} de ${a.totalEsc} ${a.gen==="F"?"femininas":"masculinos"}` : GEN[a.gen]) : `${ord(a.posGen,a.gen)} ${a.gen==="F"?"feminina":"masculino"} de ${c.total[a.gen]} · ${a.posEsc?ord(a.posEsc,a.gen)+" ":""}${escCurto(a.esc)}`}</div>
           ${a.jovem?"":`<div class="meta">${a.posGeral}.º geral</div>`}</div>
         <div class="big"><b style="font-size:28px">${esc(fmtT(a.tempo))}</b><small>${a.ritmo?esc(a.ritmo)+" /km":""}</small></div></div>`).join("")}</div>`
@@ -1276,6 +1402,7 @@ function renderProvas(comps){
 }
 
 function render(){
+  rotaFicha();
   renderNext();
   const comps = [...db.comps].sort((a,b)=>b.data.localeCompare(a.data));
   const C = db.circuito;

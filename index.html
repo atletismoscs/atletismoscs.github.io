@@ -673,6 +673,7 @@ const empty = ()=>({updated:0, comps:[], circuito:null});
 let db = (ADMIN && loadLocal()) || empty();
 let ctab = "ind";        // separador do destaque: ind | esc | col
 let tab = null;          // id da prova aberta
+let tabAuto = true;      // true: abre na prova mais recente (Madeira a Correr); false: a pessoa escolheu outra
 let provaGen = "";        // "", "F" ou "M": subdivisão dentro de cada prova
 let gen = "", escF = "";
 let circModo = "mc";      // Classificação geral: "mc" = Madeira a Correr · "mini" = Mini Madeira a Correr
@@ -1223,11 +1224,19 @@ function renderCirc(){
   return html;
 }
 
+// Voltar ao site (ou ao atalho) depois de 10 minutos fora conta como abrir de novo
+let saiu = 0;
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ saiu = Date.now(); return; }
+  if(!ADMIN && saiu && Date.now()-saiu > 6e5){ tabAuto = true; provaGen = ""; escF = ""; render(); pullShared(); }
+});
 function renderProvas(comps){
   if(!comps.length) return `<div class="ghead"><div class="k">Resultados por prova</div><h2>Provas</h2><p>Ainda sem provas importadas.</p></div><div style="height:22px"></div>`;
   // com filtros, só aparecem as provas com atletas SCS que os cumprem
   if(gen || escF){ const v = comps.filter(c=>c.atletas.some(filt)); if(v.length) comps = v; }
-  if(!comps.find(c=>c.id===tab)) tab = comps[0].id;
+  if(tabAuto || !comps.find(c=>c.id===tab)){
+    const dia = comps.reduce((m,c)=>c.data>m?c.data:m, ""), rec = comps.filter(c=>c.data===dia);
+    tab = (rec.find(c=>c.tipo!=="jovem") || rec[0]).id; }
   const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
   // a mesma prova (mesmo dia e nome) com corrida principal e Mini Madeira a Correr fica num só botão
   const chave = x=>x.data+"|"+x.nome, grupos = [];
@@ -1283,8 +1292,8 @@ function render(){
 /* ===================== INTERAÇÃO ===================== */
 document.addEventListener("click", e=>{
   const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; if(ctab==="col") escF = ""; render(); return; }
-  const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
-  const st = e.target.closest("#provaTipo button"); if(st){ tab = st.dataset.t; render(); }
+  const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; tabAuto = false; render(); }
+  const st = e.target.closest("#provaTipo button"); if(st){ tab = st.dataset.t; tabAuto = false; render(); }
   const pg = e.target.closest("#provaGen button"); if(pg){ provaGen = pg.dataset.g; render(); }
 });
 // escalões (dentro da classificação geral): clicar filtra; clicar de novo no mesmo volta a mostrar todos
@@ -1321,7 +1330,7 @@ $("frm").onsubmit = ev=>{
     const tot = r=>(r.total?.F||0)+(r.total?.M||0);
     if(k>=0 && db.comps[k].ficheiro!==comp.ficheiro && tot(comp) < tot(db.comps[k])) return;   // não troca a prova completa por uma parcial
     if(k>=0) db.comps[k]=comp; else db.comps.push(comp);
-    tab = comp.id;
+    tab = comp.id; tabAuto = false;
   });
   pending = null; save();
 };
